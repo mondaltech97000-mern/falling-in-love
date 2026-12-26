@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, DM_Sans, Great_Vibes } from "next/font/google";
+import PandaGuide from "@/components/PandaGuide";
 import "./globals.css";
 
 const headingFont = Cormorant_Garamond({
@@ -43,6 +44,7 @@ export default function RootLayout({
         className={`${headingFont.variable} ${bodyFont.variable} ${scriptFont.variable} antialiased`}
       >
         {children}
+        <PandaGuide />
       </body>
     </html>
   );

@@ -10,6 +10,7 @@ const navItems = [
   { name: "Home", href: "/" },
   { name: "Birthday", href: "/birthday" },
   { name: "Surprise", href: "/surprise" },
+  { name: "Memories", href: "/memories" },
   { name: "Letters", href: "/letters" },
   { name: "Games", href: "/games" },
   { name: "Forever", href: "/forever" },
@@ -46,7 +47,7 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`relative rounded-full px-4 py-2.5 text-xs tracking-wider transition-colors ${
+                className={`relative rounded-full px-2.5 py-2.5 text-xs xl:px-4 tracking-wider transition-colors ${
                   active ? "text-plum" : "text-ivory/75 hover:text-gold"
                 }`}
               >
