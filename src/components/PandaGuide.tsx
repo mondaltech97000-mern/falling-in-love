@@ -3,52 +3,66 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 // find = button text (or label) · css = selector · repeat = suggest again each time it appears
-type Step = { say: string; find?: string; css?: string; repeat?: boolean };
+type Step = { find?: string; css?: string; repeat?: boolean };
 
 const journey: { path: string; next: string; steps: Step[] }[] = [
   { path: "/", next: "Your Birthday", steps: [
-    { find: "Explore Our World", say: "Hi Disha! Tap here to begin 💕" },
+    { find: "Explore Our World" },
   ] },
   { path: "/birthday", next: "Our Memories", steps: [
-    { find: "Blow the Candles", say: "Make a wish and blow the candles 🎂" },
-    { find: "Open Your Birthday Wish", say: "Now open your birthday wish 🎁" },
-    { find: "Pop balloon", say: "Pop me! There's a message inside 🎈", repeat: true },
+    { find: "Blow the Candles" },
+    { find: "Open Your Birthday Wish" },
+    { find: "Pop balloon", repeat: true },
   ] },
   { path: "/memories", next: "Love Letters", steps: [
-    { find: "Close photo", say: "Swipe for more, or close here 📸", repeat: true },
-    { find: "Open photo", say: "Tap a photo to see it big 🖼️" },
+    { find: "Close photo", repeat: true },
+    { find: "Open photo" },
   ] },
   { path: "/letters", next: "Love Games", steps: [
-    { find: "Open My Letter", say: "A letter is waiting for you 💌" },
+    { find: "Open My Letter" },
   ] },
   { path: "/games", next: "Your Surprise", steps: [
-    { find: "Start Love Quiz", say: "Let's play! Start the quiz 🎮" },
-    { css: "button.text-left.rounded-2xl:not(:disabled)", say: "Choose your answer 🤔", repeat: true },
-    { find: "Next Question", say: "Good one! Next question ➡️", repeat: true },
-    { find: "See My Result", say: "See how you did 🏆" },
-    { find: "Next Choice", say: "Lovely! Next choice 💗", repeat: true },
-    { find: "Finish Our Story", say: "Finish our story ✨" },
-    { css: "button.rounded-2xl.p-5.text-sm:not(.text-left):not(:disabled)", say: "Pick the one you love 💕", repeat: true },
-    { find: "Start Matching", say: "Now match the hearts 💞" },
-    { find: "Unlock My Surprise", say: "Unlock your surprise 🎁" },
+    { find: "Start Love Quiz" },
+    { css: "button.text-left.rounded-2xl:not(:disabled)", repeat: true },
+    { find: "Next Question", repeat: true },
+    { find: "See My Result" },
+    { find: "Next Choice", repeat: true },
+    { find: "Finish Our Story" },
+    { css: "button.rounded-2xl.p-5.text-sm:not(.text-left):not(:disabled)", repeat: true },
+    { find: "Start Matching" },
+    { find: "Unlock My Surprise" },
   ] },
   { path: "/surprise", next: "Forever", steps: [
-    { find: "Keep This Gift", say: "Keep it close to your heart 💝", repeat: true },
-    { find: "Keep This Love Forever", say: "Keep this love forever 💖" },
-    { css: "button.ready", say: "Open this gift next 🎁", repeat: true },
-    { find: "Read My Love Letter", say: "All gifts open! Read my letter 💌" },
+    { find: "Keep This Gift", repeat: true },
+    { find: "Keep This Love Forever" },
+    { css: "button.ready", repeat: true },
+    { find: "Read My Love Letter" },
   ] },
   { path: "/forever", next: "The Grand Finale", steps: [
-    { find: "Open My Heart", say: "There is a secret here ✨" },
+    { find: "Open My Heart" },
   ] },
   { path: "/finale", next: "Start Again", steps: [
-    { find: "Blow the Candles", say: "One more wish, Disha 🎉" },
-    { find: "Open Birthday Wish", say: "Open your birthday wish 🎁" },
-    { find: "One Last Message", say: "One last message for you ❤️" },
+    { find: "Blow the Candles" },
+    { find: "Open Birthday Wish" },
+    { find: "One Last Message" },
   ] },
+];
+
+// Birthday wishes the pandas say. Change or add your own lines here.
+const wishes = [
+  "Happy Birthday, Disha! 🎂",
+  "You are my favourite person 💕",
+  "Stay happy always 🌸",
+  "May all your wishes come true ✨",
+  "Your smile is so beautiful 😊",
+  "Akash loves you so much ❤️",
+  "Cake time, birthday girl! 🍰",
+  "A big panda hug for you 🤗",
+  "You make life special 🌹",
+  "Many many happy returns 🎉",
 ];
 
 type Toy = "heart" | "balloon" | "bamboo" | "balloons";
@@ -155,6 +169,52 @@ function Paw() {
   );
 }
 
+// Three dancing pandas that take turns popping a wish
+function DanceFloor() {
+  const [turn, setTurn] = useState(0);
+  const [speaker, setSpeaker] = useState(1);
+
+  // A new wish every few seconds (restarts after a tap, so it can be read)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setTurn(turn + 1);
+      setSpeaker((speaker + 1) % 3);
+    }, 3200);
+    return () => clearTimeout(timer);
+  }, [turn, speaker]);
+
+  const talk = (who: number) => {
+    setSpeaker(who);
+    setTurn(turn + 1);
+  };
+
+  const dancers: { toy: Toy; size: number; move: string }[] = [
+    { toy: "balloon", size: 90, move: "p-dance" },
+    { toy: "heart", size: 110, move: "p-spin" },
+    { toy: "bamboo", size: 90, move: "p-dance p-late" },
+  ];
+  const tail = ["left-[12%]", "left-1/2 -translate-x-1/2", "right-[12%]"];
+
+  return (
+    <div className="mx-auto max-w-lg">
+      <div className="relative mt-6 flex min-h-[76px] items-center justify-center">
+        <div key={turn} className="p-pop relative w-full rounded-3xl border-2 border-gold bg-[#fff6ee] px-4 py-3 text-base font-semibold text-[#3a0d24] shadow-[0_0_30px_rgba(232,102,139,0.5)]">
+          {wishes[turn % wishes.length]}
+          <span className={`absolute -bottom-2 h-4 w-4 rotate-45 border-b-2 border-r-2 border-gold bg-[#fff6ee] ${tail[speaker]}`} />
+        </div>
+      </div>
+      <div className="mt-8 flex h-40 items-end justify-between">
+        {dancers.map((dancer, who) => (
+          <button key={dancer.toy} type="button" onClick={() => talk(who)} aria-label={`Panda ${who + 1}: tap for a birthday wish`}>
+            <div className={dancer.move}><Panda toy={dancer.toy} size={dancer.size} /></div>
+          </button>
+        ))}
+      </div>
+      <p className="mb-4 mt-3 text-xs text-blush/80">Tap a panda for another wish 💌</p>
+    </div>
+  );
+}
+
 function findTarget(step: Step) {
   const list = Array.from(document.querySelectorAll<HTMLElement>(step.css ?? "main button, main a"));
   return list.find((element) => {
@@ -165,16 +225,34 @@ function findTarget(step: Step) {
   });
 }
 
-function Guide({ steps, nextPath, nextName }: { steps: Step[]; nextPath: string; nextName: string }) {
-  const [say, setSay] = useState("");
+function Guide({ steps }: { steps: Step[] }) {
   const [paw, setPaw] = useState<{ x: number; y: number } | null>(null);
-  const [away, setAway] = useState<"up" | "down" | null>(null);
-  const [open, setOpen] = useState(true);
+  const [wish, setWish] = useState<string | null>(null);
   const [high, setHigh] = useState(false);
   const [busy, setBusy] = useState(false);
   const target = useRef<HTMLElement | null>(null);
   const current = useRef<Step | null>(null);
   const done = useRef(new Set<Step>());
+  const count = useRef(0);
+
+  const makeWish = () => setWish(wishes[count.current++ % wishes.length]);
+
+  // First wish after 3 seconds, then one every 18 seconds
+  useEffect(() => {
+    const first = setTimeout(makeWish, 3000);
+    const again = setInterval(makeWish, 18000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(again);
+    };
+  }, []);
+
+  // Each wish stays for 4 seconds
+  useEffect(() => {
+    if (!wish) return;
+    const hide = setTimeout(() => setWish(null), 4000);
+    return () => clearTimeout(hide);
+  }, [wish]);
 
   // Look for the next thing to tap and move the paw there
   useEffect(() => {
@@ -195,25 +273,18 @@ function Guide({ steps, nextPath, nextName }: { steps: Step[]; nextPath: string;
 
       current.current = step ?? null;
       target.current = element ?? null;
-      setSay(step ? step.say : `Well done! Now let's go to ${nextName} 🐾`);
 
       if (!element) {
         setPaw(null);
-        setAway(null);
         return;
       }
 
       const box = element.getBoundingClientRect();
       // Fly to the top if the helper would cover the thing to tap
       setHigh(box.bottom > window.innerHeight - 250 && box.top < window.innerHeight);
-      if (box.top > window.innerHeight - 60) {
+      if (box.top > window.innerHeight - 60 || box.bottom < 90) {
         setPaw(null);
-        setAway("down");
-      } else if (box.bottom < 90) {
-        setPaw(null);
-        setAway("up");
       } else {
-        setAway(null);
         setPaw({
           x: Math.min(box.left + box.width * 0.72, window.innerWidth - 60),
           y: box.top + box.height * 0.6,
@@ -237,15 +308,7 @@ function Guide({ steps, nextPath, nextName }: { steps: Step[]; nextPath: string;
       window.removeEventListener("scroll", look);
       document.removeEventListener("click", onClick, true);
     };
-  }, [steps, nextName]);
-
-  // Show each new tip for a few seconds, then tuck it away
-  useEffect(() => {
-    if (!say) return;
-    setOpen(true);
-    const hide = setTimeout(() => setOpen(false), 5000);
-    return () => clearTimeout(hide);
-  }, [say]);
+  }, [steps]);
 
   return (
     <>
@@ -258,31 +321,18 @@ function Guide({ steps, nextPath, nextName }: { steps: Step[]; nextPath: string;
         </div>
       )}
 
-      {/* Inside a popup only the paw stays, so nothing clutters the message */}
+      {/* Hidden while a popup is open, so nothing clutters the message */}
       <div className={`${busy ? "hidden" : "flex"} fixed right-3 z-[65] items-end gap-2 md:right-6 ${high ? "top-20 flex-col-reverse" : "bottom-3 flex-col md:bottom-6"}`}>
-        {open && say && (
-          <div className="animate-heart-pop relative w-[min(240px,70vw)] rounded-3xl rounded-br-md border border-gold/60 bg-[#fff6ee] p-3 pr-9 text-[#3a0d24] shadow-2xl" role="status">
-            <button type="button" onClick={() => setOpen(false)} aria-label="Hide tip" className="absolute right-0 top-0 flex h-9 w-9 items-center justify-center">
-              <X size={15} />
-            </button>
-            <p className="text-sm font-medium leading-6">{say}</p>
-            {away && (
-              <button type="button" onClick={() => target.current?.scrollIntoView({ behavior: "smooth", block: "center" })} className="luxury-button mt-2 !px-4 !py-2 text-xs">
-                {away === "down" ? "Show me ⬇️" : "Show me ⬆️"}
-              </button>
-            )}
-            <Link href={nextPath} className="mt-1 flex min-h-9 items-center gap-1 text-xs font-semibold text-[#a3214a]">
-              Next: {nextName}
-              <ArrowRight size={14} />
-            </Link>
+        {wish && (
+          <div className="animate-heart-pop w-max max-w-[min(220px,65vw)] rounded-full border border-gold/60 bg-[#fff6ee] px-4 py-2 text-center text-sm font-medium text-[#3a0d24] shadow-2xl" role="status">
+            {wish}
           </div>
         )}
         <button
           type="button"
-          onClick={() => setOpen(!open)}
-          aria-label="Panda helper: what should I tap?"
-          aria-expanded={open}
-          className="p-dance flex h-[68px] w-[68px] items-end justify-center rounded-full border-2 border-gold bg-gradient-to-br from-wine to-[#e8668b] pb-1 shadow-[0_0_30px_rgba(232,102,139,0.6)] md:h-20 md:w-20"
+          onClick={makeWish}
+          aria-label="Tap the panda for a birthday wish"
+          className={`${wish ? "p-dance" : "p-sometimes"} flex h-[68px] w-[68px] items-end justify-center rounded-full border-2 border-gold bg-gradient-to-br from-wine to-[#e8668b] pb-1 shadow-[0_0_30px_rgba(232,102,139,0.6)] md:h-20 md:w-20`}
         >
           <Panda size={54} />
         </button>
@@ -304,25 +354,23 @@ export default function PandaGuide() {
       <FurColors />
 
       {/* A panda walking across the screen and one flying with balloons */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-24 overflow-hidden" aria-hidden="true">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-40 overflow-hidden" aria-hidden="true">
         <div className="p-walk">
+          <p className="p-say">Happy Birthday! 🎂</p>
           <div className="p-waddle"><Panda size={64} /></div>
         </div>
       </div>
       <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden" aria-hidden="true">
         <div className="p-fly">
           <Panda toy="balloons" size={58} />
+          <p className="p-say">Love you, Disha ❤️</p>
         </div>
       </div>
 
       {/* PANDA DANCE FLOOR at the bottom of each page */}
       <section className="relative overflow-hidden border-t border-gold/30 bg-gradient-to-b from-[#2a0a1c] to-[#14060f] px-4 pb-32 pt-12 text-center text-ivory">
-        <p className="font-script text-3xl text-blush">Our pandas are dancing for you 🐼</p>
-        <div className="mx-auto mt-10 flex h-40 max-w-lg items-end justify-between" aria-hidden="true">
-          <div className="p-dance"><Panda toy="balloon" size={90} /></div>
-          <div className="p-spin"><Panda toy="heart" size={110} /></div>
-          <div className="p-dance p-late"><Panda toy="bamboo" size={90} /></div>
-        </div>
+        <p className="font-script text-3xl text-blush">Birthday wishes from our pandas 🐼</p>
+        <DanceFloor />
         <div className="rose-divider mx-auto max-w-lg" />
         <Link href={nextPath} data-panda-next className="luxury-button mt-8 text-sm">
           Next: {page.next}
@@ -333,8 +381,8 @@ export default function PandaGuide() {
         </p>
       </section>
 
-      {/* key starts the suggestions again on every new page */}
-      <Guide key={pathname} steps={page.steps} nextPath={nextPath} nextName={page.next} />
+      {/* key restarts the paw on every new page */}
+      <Guide key={pathname} steps={page.steps} />
 
       <style jsx global>{`
         .p-head { animation: pHead 4s ease-in-out infinite; transform-origin: 60px 80px; }
@@ -345,10 +393,20 @@ export default function PandaGuide() {
         .p-toy { animation: pToy 2.4s ease-in-out infinite; }
         .p-late { animation-delay: -0.4s; }
         .p-dance { animation: pDance 1.6s ease-in-out infinite; }
+        .p-sometimes { animation: pSometimes 7s ease-in-out infinite; }
+        @keyframes pSometimes {
+          0%, 65%, 100% { transform: translateY(0) rotate(0deg); }
+          72% { transform: translateY(-14px) rotate(-12deg); }
+          80% { transform: translateY(0) rotate(12deg); }
+          88% { transform: translateY(-10px) rotate(-8deg); }
+        }
         .p-spin { animation: pSpin 5s ease-in-out infinite; }
-        .p-walk { position: absolute; bottom: 0; left: -90px; animation: pWalk 24s linear infinite; }
+        .p-walk { position: absolute; bottom: 0; left: -150px; display: flex; width: 130px; flex-direction: column; align-items: center; animation: pWalk 24s linear infinite; }
         .p-waddle { animation: pWaddle 0.8s ease-in-out infinite; transform-origin: bottom center; }
-        .p-fly { position: absolute; top: 24vh; left: -90px; opacity: 0.9; animation: pFly 30s ease-in-out 4s infinite both; }
+        .p-fly { position: absolute; top: 24vh; left: -150px; display: flex; width: 130px; flex-direction: column; align-items: center; opacity: 0.9; animation: pFly 30s ease-in-out 4s infinite both; }
+        .p-say { margin-bottom: 4px; border: 1.5px solid #e6c28a; border-radius: 999px; background: #fff6ee; padding: 4px 10px; color: #3a0d24; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .p-pop { animation: pPop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+        @keyframes pPop { from { opacity: 0; transform: scale(0.4) translateY(14px); } to { opacity: 1; transform: none; } }
         .p-tap { animation: pTap 0.9s ease-in-out infinite; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); }
         .p-ring {
           position: absolute;
@@ -377,13 +435,13 @@ export default function PandaGuide() {
           80% { transform: translateY(0) rotateY(360deg); }
           90% { transform: translateY(-12px) rotateY(360deg); }
         }
-        @keyframes pWalk { 0% { transform: translateX(0); } 75%, 100% { transform: translateX(calc(100vw + 180px)); } }
+        @keyframes pWalk { 0% { transform: translateX(0); } 75%, 100% { transform: translateX(calc(100vw + 300px)); } }
         @keyframes pWaddle { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
         @keyframes pFly {
           0% { transform: translate(0, 0) rotate(8deg); }
           20% { transform: translate(30vw, -8vh) rotate(-6deg); }
           40% { transform: translate(65vw, 4vh) rotate(8deg); }
-          60%, 100% { transform: translate(calc(100vw + 180px), -10vh) rotate(-6deg); }
+          60%, 100% { transform: translate(calc(100vw + 300px), -10vh) rotate(-6deg); }
         }
         @keyframes pTap { 50% { transform: translate(8px, 10px) scale(0.92); } }
         @keyframes pRing { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(1.6); } }
